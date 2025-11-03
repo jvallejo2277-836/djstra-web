@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Calcular Ruta Más Corta - Dijkstra Web{% endblock %}
+
+{% block content %}
+<h1>🎯 Algoritmo de Dijkstra - {{ active_graph.name }}</h1>
+
+<div style="background: #e3f2fd; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>📍 Seleccionar Nodo Destino</h3>
+  <p>El nodo origen actual es: <strong style="color: #d32f2f;">{{ source_node.name }}</strong></p>
+  
+  <form method="post">
+    {% csrf_token %}
+    <div class="row">
+      <div>
+        <label for="{{ form.target_node.id_for_label }}">Nodo de Destino:</label>
+        {{ form.target_node }}
+        {% if form.target_node.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.target_node.errors }}</div>
+        {% endif %}
+      </div>
+      <div style="display: flex; align-items: end;">
+        <button type="submit" class="btn">🧭 Encontrar Ruta Más Corta</button>
+      </div>
+    </div>
+  </form>
+  
+  <div style="margin-top: 12px;">
+    <small style="color: #666;">
+      💡 <strong>Tip:</strong> Puedes cambiar el nodo origen desde la 
+      <a href="{% url 'nodes_manage' %}" style="color: #1976d2;">gestión de nodos</a>.
+    </small>
+  </div>
+</div>
+
+{% if path_result %}
+<!-- Resultado del algoritmo -->
+<div style="background: #e8f5e8; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #4caf50;">
+  <h3 style="color: #2e7d32; margin-top: 0;">✅ Ruta Encontrada</h3>
+  
+  <div style="background: white; padding: 16px; border-radius: 4px; margin: 16px 0;">
+    <h4>📊 Resultado:</h4>
+    <p><strong>Desde:</strong> {{ source_node.name }}</p>
+    <p><strong>Hasta:</strong> {{ target_node.name }}</p>
+    <p><strong>Distancia Total:</strong> <span style="color: #d32f2f; font-size: 18px; font-weight: bold;">{{ total_distance }}</span></p>
+    <p><strong>Nodos en la Ruta:</strong> {{ path_result|length }}</p>
+  </div>
+
+  <div style="background: #f3e5f5; padding: 16px; border-radius: 4px; margin: 16px 0;">
+    <h4>🛤️ Camino Paso a Paso:</h4>
+    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+      {% for node in path_result %}
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="
+            background: {% if node == source_node %}#ff4444{% else %}#4da6ff{% endif %}; 
+            color: white; 
+            padding: 8px 12px; 
+            border-radius: 20px; 
+            font-weight: bold;
+          ">
+            {{ node.name }}
+          </span>
+          {% if not forloop.last %}
+            <span style="color: #666; font-size: 18px;">→</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if distances %}
+  <div style="background: #fff3e0; padding: 16px; border-radius: 4px; margin: 16px 0;">
+    <h4>📏 Distancias desde "{{ source_node.name }}":</h4>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
+      {% for node_name, distance in distances.items %}
+      <div style="
+        background: white; 
+        padding: 12px; 
+        border-radius: 4px; 
+        border: 1px solid #ddd;
+        {% if node_name == target_node.name %}border-color: #4caf50; background: #f1f8e9;{% endif %}
+      ">
+        <strong>{{ node_name }}:</strong> 
+        <span style="color: #d32f2f; font-weight: bold;">
+          {% if distance == 999999 %}∞{% else %}{{ distance }}{% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div style="margin-bottom: 20px;">
+  <a href="{% url 'graph_view' %}" class="btn" style="background: #4caf50;">📊 Ver Ruta en el Grafo</a>
+</div>
+
+{% elif error_message %}
+<!-- Error en el cálculo -->
+<div style="background: #ffebee; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #d32f2f;">
+  <h3 style="color: #d32f2f; margin-top: 0;">❌ No se pudo encontrar una ruta</h3>
+  <p>{{ error_message }}</p>
+  
+  <div style="background: #fff3c4; padding: 12px; border-radius: 4px; margin-top: 16px;">
+    <p><strong>💡 Posibles soluciones:</strong></p>
+    <ul>
+      <li>Verifica que existan arcos que conecten ambos nodos</li>
+      <li>Si usas arcos dirigidos, asegúrate de que hay un camino válido</li>
+      <li>Revisa que todos los pesos sean números positivos</li>
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+{% if all_paths %}
+<div style="background: #e3f2fd; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h4>🗺️ Caminos más cortos desde <span style="color:#d32f2f">{{ source_node.name }}</span> a cada nodo:</h4>
+  <table style="width:100%; background:white; border-radius:6px; border:1px solid #bbb; margin-top:12px;">
+    <thead>
+      <tr style="background:#f5f5f5;">
+        <th style="padding:6px 10px;">Nodo destino</th>
+        <th style="padding:6px 10px;">Distancia</th>
+        <th style="padding:6px 10px;">Camino</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for destino, val in all_paths.items %}
+      <tr>
+        <td style="padding:6px 10px; font-weight:bold;">{{ destino }}</td>
+        <td style="padding:6px 10px; color:#d32f2f;">{% if val.0 == 999999 or val.0 == None or val.0|stringformat:'s' == 'inf' %}∞{% else %}{{ val.0 }}{% endif %}</td>
+        <td style="padding:6px 10px;">
+          {% if val.1|length > 1 %}
+            {% for n in val.1 %}
+              <span style="background: #4da6ff; color: white; padding: 3px 8px; border-radius: 12px; font-size: 13px;">{{ n }}</span>
+              {% if not forloop.last %}<span style="color:#888;">→</span>{% endif %}
+            {% endfor %}
+          {% elif val.1|length == 1 %}
+            <span style="background: #ff4444; color: white; padding: 3px 8px; border-radius: 12px; font-size: 13px;">{{ val.1.0 }}</span>
+          {% else %}
+            <span style="color:#888;">No alcanzable</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Información del grafo -->
+<div style="background: #f5f5f5; padding: 16px; border-radius: 8px;">
+  <h3>📋 Estado del Grafo</h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+    <div>
+      <strong>Nodos Totales:</strong> {{ total_nodes }}
+      <br><small style="color: #666;">Incluyendo el origen</small>
+    </div>
+    <div>
+      <strong>Arcos Totales:</strong> {{ total_edges }}
+      <br><small style="color: #666;">Conexiones disponibles</small>
+    </div>
+    <div>
+      <strong>Nodo Origen:</strong> {{ source_node.name }}
+      <br><small style="color: #666;">Punto de partida</small>
+    </div>
+    <div>
+      <strong>Algoritmo:</strong> Dijkstra
+      <br><small style="color: #666;">Ruta más corta garantizada</small>
+    </div>
+  </div>
+</div>
+
+<!-- Acciones -->
+<div style="margin-top: 20px;">
+  <a href="{% url 'graph_view' %}" class="btn">📊 Ver Grafo Completo</a>
+  <a href="{% url 'nodes_manage' %}" class="btn" style="background: #2196f3;">🔵 Cambiar Nodo Origen</a>
+  <a href="{% url 'edges_manage' %}" class="btn" style="background: #ff9800;">↔️ Gestionar Arcos</a>
+  <a href="{% url 'home' %}" class="btn" style="background: #757575;">🏠 Volver al Inicio</a>
+</div>
+
+<!-- Ayuda -->
+<div style="background: #e1f5fe; padding: 16px; border-radius: 8px; margin-top: 20px;">
+  <h4>❓ ¿Cómo funciona el Algoritmo de Dijkstra?</h4>
+  <p style="margin-bottom: 12px;">El algoritmo de Dijkstra encuentra la ruta más corta desde un nodo origen a todos los demás nodos en un grafo con pesos positivos.</p>
+  <details>
+    <summary style="cursor: pointer; color: #1976d2; font-weight: bold;">📚 Ver explicación detallada</summary>
+    <div style="margin-top: 12px; padding: 12px; background: white; border-radius: 4px;">
+      <ol>
+        <li><strong>Inicialización:</strong> Se asigna distancia 0 al nodo origen y ∞ a todos los demás</li>
+        <li><strong>Selección:</strong> Se elige el nodo con menor distancia no visitado</li>
+        <li><strong>Relajación:</strong> Se actualizan las distancias de los nodos vecinos</li>
+        <li><strong>Repetición:</strong> Se repite hasta visitar todos los nodos</li>
+        <li><strong>Resultado:</strong> Se obtiene la distancia mínima a todos los nodos alcanzables</li>
+      </ol>
+    </div>
+  </details>
+</div>
+        {% for n in nodes %}
+          <option value="{{ n }}" {% if n == selected_to %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Tratar como dirigido</label>
+      <select name="directed">
+        <option value="1" {% if directed_mode == "1" %}selected{% endif %}>Sí</option>
+        <option value="0" {% if directed_mode == "0" %}selected{% endif %}>No</option>
+      </select>
+    </div>
+{% endblock %}

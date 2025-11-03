@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Arco - Dijkstra Web{% endblock %}
+
+{% block content %}
+<h1>✏️ Editar Arco</h1>
+
+<div style="background: #e1f5fe; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>Conexión: {{ edge.from_node.name }} {% if edge.directed %}→{% else %}↔{% endif %} {{ edge.to_node.name }}</h3>
+  
+  <form method="post">
+    {% csrf_token %}
+    <div class="row">
+      <div>
+        <label for="{{ form.from_node.id_for_label }}">Nodo Origen:</label>
+        {{ form.from_node }}
+        {% if form.from_node.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.from_node.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label for="{{ form.to_node.id_for_label }}">Nodo Destino:</label>
+        {{ form.to_node }}
+        {% if form.to_node.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.to_node.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="{{ form.weight.id_for_label }}">Peso:</label>
+        {{ form.weight }}
+        {% if form.weight.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.weight.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label for="{{ form.directed.id_for_label }}">
+          {{ form.directed }} Arco dirigido (unidireccional)
+        </label>
+        <small style="color: #666;">Si no está marcado, será bidireccional</small>
+        {% if form.directed.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.directed.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div style="color: #d32f2f; margin: 16px 0; padding: 12px; background: #ffebee; border-radius: 4px;">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+      <button type="submit" class="btn">💾 Guardar Cambios</button>
+      <a href="{% url 'edges_manage' %}" class="btn" style="background: #757575;">❌ Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<!-- Información del Arco -->
+<div style="background: #f3e5f5; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>📊 Información del Arco</h3>
+  <div class="row">
+    <div>
+      <strong>Tipo:</strong> 
+      {% if edge.directed %}
+        <span style="color: #1976d2;">➡️ Dirigido (unidireccional)</span>
+      {% else %}
+        <span style="color: #388e3c;">↔️ Bidireccional</span>
+      {% endif %}
+    </div>
+    <div>
+      <strong>Peso actual:</strong> {{ edge.weight }}
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <strong>Conexión:</strong> 
+      {{ edge.from_node.name }} 
+      {% if edge.directed %}→{% else %}↔{% endif %} 
+      {{ edge.to_node.name }}
+    </div>
+    <div>
+      <strong>Grafo:</strong> {{ edge.from_node.graph.name }}
+    </div>
+  </div>
+</div>
+
+<!-- Acciones Rápidas -->
+<div style="background: #fff3e0; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>⚡ Acciones Rápidas</h3>
+  <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+    <a href="{% url 'edge_toggle_direction' edge.pk %}" class="btn" style="background: #9c27b0;">
+      {% if edge.directed %}🔄 Hacer Bidireccional{% else %}🔄 Hacer Dirigido{% endif %}
+    </a>
+    <a href="{% url 'edge_delete' edge.pk %}" class="btn" style="background: #d32f2f;">🗑️ Eliminar Arco</a>
+  </div>
+  <p style="margin-top: 12px; color: #666; font-size: 14px;">
+    <strong>Cambiar dirección:</strong> Convierte entre arco dirigido y bidireccional sin perder los datos.
+  </p>
+</div>
+
+<div style="margin-top: 20px;">
+  <a href="{% url 'edges_manage' %}" class="btn" style="background: #2196f3;">🔙 Volver a Arcos</a>
+  <a href="{% url 'graph_view' %}" class="btn">📊 Ver Grafo</a>
+  <a href="{% url 'home' %}" class="btn" style="background: #757575;">🏠 Inicio</a>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Nodo - Dijkstra Web{% endblock %}
+
+{% block content %}
+<h1>✏️ Editar Nodo: {{ node.name }}</h1>
+
+<div style="background: #fff3e0; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="row">
+      <div>
+        <label for="{{ form.name.id_for_label }}">Nombre del Nodo:</label>
+        {{ form.name }}
+        {% if form.name.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.name.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label for="{{ form.x_position.id_for_label }}">Posición X:</label>
+        {{ form.x_position }}
+        {% if form.x_position.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.x_position.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="{{ form.y_position.id_for_label }}">Posición Y:</label>
+        {{ form.y_position }}
+        {% if form.y_position.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.y_position.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label for="{{ form.is_source.id_for_label }}">
+          {{ form.is_source }} Es nodo origen (fuente)
+        </label>
+        {% if form.is_source.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.is_source.errors }}</div>
+        {% endif %}
+        {% if node.is_source %}
+          <div style="color: #1976d2; margin-top: 4px;">
+            <small>⚠️ Este nodo es actualmente el origen del grafo</small>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div style="color: #d32f2f; margin: 16px 0; padding: 12px; background: #ffebee; border-radius: 4px;">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+      <button type="submit" class="btn">💾 Guardar Cambios</button>
+      <a href="{% url 'nodes_manage' %}" class="btn" style="background: #757575;">❌ Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<!-- Información del Nodo -->
+<div style="background: #f3e5f5; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>📊 Información del Nodo</h3>
+  <div class="row">
+    <div>
+      <strong>Estado:</strong> 
+      {% if node.is_source %}
+        <span style="color: #1976d2;">🎯 Nodo Origen</span>
+      {% else %}
+        <span style="color: #666;">🔵 Nodo Normal</span>
+      {% endif %}
+    </div>
+    <div>
+      <strong>Conexiones:</strong> {{ node.connections_count }} arcos
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <strong>Coordenadas:</strong> ({{ node.x }}, {{ node.y }})
+    </div>
+    <div>
+      <strong>Grafo:</strong> {{ node.graph.name }}
+    </div>
+  </div>
+</div>
+
+<!-- Conexiones del Nodo -->
+{% if outgoing_edges or incoming_edges %}
+<div style="background: #e8f5e8; padding: 16px; border-radius: 8px;">
+  <h3>🔗 Conexiones de "{{ node.name }}"</h3>
+  
+  {% if outgoing_edges %}
+  <h4>Salientes ({{ outgoing_edges.count }}):</h4>
+  <ul style="margin-bottom: 16px;">
+    {% for edge in outgoing_edges %}
+    <li>
+      → <strong>{{ edge.to_node.name }}</strong> (peso: {{ edge.weight }})
+      {% if not edge.directed %} - <em>bidireccional</em>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if incoming_edges %}
+  <h4>Entrantes ({{ incoming_edges.count }}):</h4>
+  <ul>
+    {% for edge in incoming_edges %}
+    <li>
+      ← <strong>{{ edge.from_node.name }}</strong> (peso: {{ edge.weight }})
+      {% if not edge.directed %} - <em>bidireccional</em>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}
+
+<div style="margin-top: 20px;">
+  <a href="{% url 'nodes_manage' %}" class="btn" style="background: #2196f3;">🔙 Volver a Nodos</a>
+  <a href="{% url 'node_delete' node.pk %}" class="btn" style="background: #d32f2f;">🗑️ Eliminar Nodo</a>
+  <a href="{% url 'home' %}" class="btn" style="background: #757575;">🏠 Inicio</a>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Arcos - Dijkstra Web{% endblock %}
+
+{% block content %}
+<h1>↔️ Gestión de Arcos - {{ active_graph.name }}</h1>
+
+<!-- Crear Nuevo Arco -->
+<div style="background: #e3f2fd; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>➕ Crear Nuevo Arco</h3>
+  <form method="post">
+    {% csrf_token %}
+    <div class="row">
+      <div>
+        <label for="{{ form.from_node.id_for_label }}">Nodo Origen:</label>
+        {{ form.from_node }}
+        {% if form.from_node.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.from_node.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label for="{{ form.to_node.id_for_label }}">Nodo Destino:</label>
+        {{ form.to_node }}
+        {% if form.to_node.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.to_node.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="{{ form.weight.id_for_label }}">Peso:</label>
+        {{ form.weight }}
+        {% if form.weight.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.weight.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label for="{{ form.directed.id_for_label }}">
+          {{ form.directed }} Arco dirigido (unidireccional)
+        </label>
+        <small style="color: #666;">Si no está marcado, será bidireccional</small>
+        {% if form.directed.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.directed.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <button type="submit" class="btn">Crear Arco</button>
+    </div>
+  </form>
+</div>
+
+<!-- Lista de Arcos -->
+{% if edges %}
+<h3>📋 Arcos Existentes ({{ edges.count }})</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Conexión</th>
+      <th>Peso</th>
+      <th>Tipo</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for edge in edges %}
+    <tr>
+      <td>
+        <strong>{{ edge.from_node.name }}</strong> 
+        {% if edge.directed %}→{% else %}↔{% endif %} 
+        <strong>{{ edge.to_node.name }}</strong>
+      </td>
+      <td>{{ edge.weight }}</td>
+      <td>
+        {% if edge.directed %}
+          <span style="color: #1976d2;">➡️ Dirigido</span>
+        {% else %}
+          <span style="color: #388e3c;">↔️ Bidireccional</span>
+        {% endif %}
+      </td>
+      <td>
+        <a href="{% url 'edge_edit' edge.pk %}" class="btn" style="background: #ff9800;">Editar</a>
+        <a href="{% url 'edge_toggle_direction' edge.pk %}" class="btn" style="background: #9c27b0;">
+          {% if edge.directed %}Hacer Bidireccional{% else %}Hacer Dirigido{% endif %}
+        </a>
+        <a href="{% url 'edge_delete' edge.pk %}" class="btn" style="background: #d32f2f;">Eliminar</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay arcos creados. Crea el primer arco usando el formulario superior.</p>
+<p><small>💡 <strong>Tip:</strong> Necesitas al menos 2 nodos para crear un arco.</small></p>
+{% endif %}
+
+<div style="margin-top: 20px;">
+  <a href="{% url 'home' %}" class="btn" style="background: #757575;">🏠 Volver al Inicio</a>
+  <a href="{% url 'nodes_manage' %}" class="btn" style="background: #607d8b;">🔵 Gestionar Nodos</a>
+  {% if edges %}
+    <a href="{% url 'graph_view' %}" class="btn">📊 Ver Grafo</a>
+  {% endif %}
+</div>
+{% endblock %}

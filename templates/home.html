@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Dijkstra Web - Inicio{% endblock %}
+
+{% block content %}
+<h1>🌐 Dijkstra Web - Gestión de Grafos</h1>
+<p>Implementación visual del algoritmo de Dijkstra con soporte para múltiples grafos.</p>
+
+<!-- Gestión de Grafos -->
+<div style="background: #e3f2fd; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>📊 Grafos Disponibles</h3>
+  
+  {% if active_graph %}
+    <p><strong>Grafo Activo:</strong> {{ active_graph.name }}</p>
+    {% if stats %}
+      <p>📍 Nodos: {{ stats.nodes_count }} | ↔️ Arcos: {{ stats.edges_count }} 
+      {% if stats.source_node %}| 🎯 Origen: {{ stats.source_node.name }}{% endif %}</p>
+    {% endif %}
+  {% else %}
+    <p style="color: #d32f2f;">⚠️ No hay grafos disponibles. Crea uno primero.</p>
+  {% endif %}
+  
+  <a href="{% url 'graph_create' %}" class="btn">➕ Crear Nuevo Grafo</a>
+</div>
+
+<!-- Lista de Grafos -->
+{% if graphs %}
+<div style="margin-bottom: 20px;">
+  <h4>📋 Todos los Grafos:</h4>
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for graph in graphs %}
+      <tr>
+        <td><strong>{{ graph.name }}</strong></td>
+        <td>{{ graph.description|default:"Sin descripción" }}</td>
+        <td>
+          {% if graph.is_active %}
+            <span style="color: #2e7d32;">✅ Activo</span>
+          {% else %}
+            <span style="color: #757575;">⭕ Inactivo</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if not graph.is_active %}
+            <a href="{% url 'graph_activate' graph.pk %}" class="btn" style="background: #2e7d32;">Activar</a>
+          {% endif %}
+          <a href="{% url 'graph_delete' graph.pk %}" class="btn" style="background: #d32f2f;">Eliminar</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Funcionalidades -->
+{% if active_graph %}
+<div class="row">
+  <div>
+    <h3>🔵 Gestión de Nodos</h3>
+    <p>Crea y administra los nodos de tu grafo activo.</p>
+    <a href="{% url 'nodes_manage' %}" class="btn">Gestionar Nodos</a>
+  </div>
+  <div>
+    <h3>↔️ Gestión de Arcos</h3>
+    <p>Define las conexiones entre nodos con sus pesos.</p>
+    <a href="{% url 'edges_manage' %}" class="btn">Gestionar Arcos</a>
+  </div>
+</div>
+
+<div class="row">
+  <div>
+    <h3>📊 Visualización</h3>
+    <p>Observa tu grafo de forma visual.</p>
+    <a href="{% url 'graph_view' %}" class="btn">Ver Grafo</a>
+  </div>
+  <div>
+    <h3>🎯 Algoritmo de Dijkstra</h3>
+    <p>Encuentra el camino más corto entre dos nodos.</p>
+    <a href="{% url 'shortest_path' %}" class="btn">Calcular Ruta</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

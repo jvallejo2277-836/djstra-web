@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Dijkstra Web{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f6f7fb; }
+    header { background: #0b5ed7; color: white; padding: 12px 20px; }
+    nav a { color: white; margin-right: 16px; text-decoration: none; font-weight: 600; }
+    .container { max-width: 1000px; margin: 24px auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    .btn { display: inline-block; padding: 8px 12px; border-radius: 8px; background: #0b5ed7; color: white; text-decoration: none; }
+    label { display:block; margin-top:12px; font-weight:600;}
+    input[type="text"], input[type="number"], select { width: 100%; padding: 8px; border:1px solid #ddd; border-radius:8px; }
+    .row { display:flex; gap:16px; }
+    .row > div { flex:1; }
+    table { width:100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border-bottom:1px solid #eee; padding:8px; text-align:left; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{% url 'home' %}">🏠 Inicio</a>
+      <a href="{% url 'nodes_manage' %}">🔵 Nodos</a>
+      <a href="{% url 'edges_manage' %}">↔️ Arcos</a>
+      <a href="{% url 'graph_view' %}">📊 Ver Grafo</a>
+      <a href="{% url 'shortest_path' %}">🎯 Dijkstra</a>
+    </nav>
+  </header>
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

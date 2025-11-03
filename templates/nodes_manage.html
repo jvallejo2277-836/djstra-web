@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Nodos - Dijkstra Web{% endblock %}
+
+{% block content %}
+<h1>🔵 Gestión de Nodos - {{ active_graph.name }}</h1>
+
+<!-- Crear Nuevo Nodo -->
+<div style="background: #f3e5f5; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+  <h3>➕ Crear Nuevo Nodo</h3>
+  <!-- Mostrar mensajes de éxito/error de Django -->
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li style="color: {% if message.tags == 'error' %}#d32f2f{% elif message.tags == 'success' %}#2e7d32{% else %}#333{% endif %}; margin-bottom: 8px;">
+          {{ message }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <!-- Mostrar errores generales del formulario -->
+    {% if form.non_field_errors %}
+      <div style="color: #d32f2f; margin-bottom: 8px;">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    <div class="row">
+      <div>
+        <label for="{{ form.name.id_for_label }}">Nombre del Nodo:</label>
+        {{ form.name }}
+        {% if form.name.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.name.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label for="{{ form.is_source.id_for_label }}">
+          {{ form.is_source }} Marcar como nodo origen
+        </label>
+        {% if form.is_source.errors %}
+          <div style="color: #d32f2f; margin-top: 4px;">{{ form.is_source.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div style="margin-top: 16px;">
+      <button type="submit" class="btn">Crear Nodo</button>
+    </div>
+  </form>
+</div>
+
+<!-- Información del Nodo Origen -->
+{% if nodes %}
+  {% if source_node %}
+  <div style="background: #e8f5e8; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+    <strong>🎯 Nodo Origen Actual:</strong> {{ source_node.name }}
+    <a href="{% url 'change_source_node' %}" class="btn" style="background: #ff9800; margin-left: 12px;">Cambiar Origen</a>
+  </div>
+  {% else %}
+  <div style="background: #ffebee; padding: 12px; border-radius: 8px; margin-bottom: 16px; color: #d32f2f;">
+    ⚠️ No hay nodo origen definido. Marca un nodo como origen.
+  </div>
+  {% endif %}
+{% endif %}
+
+<!-- Lista de Nodos -->
+{% if nodes %}
+<h3>📋 Nodos Existentes ({{ nodes.count }})</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Rol</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for node in nodes %}
+    <tr>
+      <td><strong>{{ node.name }}</strong></td>
+      <td>
+        {% if node.is_source %}
+          <span style="color: #2e7d32;">🎯 Origen</span>
+        {% else %}
+          <span style="color: #757575;">📍 Destino</span>
+        {% endif %}
+      </td>
+      <td>
+        <a href="{% url 'node_edit' node.pk %}" class="btn" style="background: #ff9800;">Editar</a>
+        <a href="{% url 'node_delete' node.pk %}" class="btn" style="background: #d32f2f;">Eliminar</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay nodos creados. Crea el primer nodo usando el formulario superior.</p>
+{% endif %}
+
+<div style="margin-top: 20px;">
+  <a href="{% url 'home' %}" class="btn" style="background: #757575;">🏠 Volver al Inicio</a>
+  {% if nodes %}
+    <a href="{% url 'edges_manage' %}" class="btn">➡️ Gestionar Arcos</a>
+  {% endif %}
+</div>
+{% endblock %}

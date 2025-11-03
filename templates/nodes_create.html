@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Crear nodo · Dijkstra Web{% endblock %}
+{% block content %}
+<h2>Crear nodo</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn" type="submit">Guardar nodo</button>
+</form>
+
+<h3 style="margin-top:24px;">Nodos existentes</h3>
+<table>
+  <thead><tr><th>Nombre</th></tr></thead>
+  <tbody>
+  {% for n in nodes %}
+    <tr><td>{{ n.name }}</td></tr>
+  {% empty %}
+    <tr><td>No hay nodos</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

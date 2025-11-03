@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Grafo - Dijkstra Web{% endblock %}
+
+{% block content %}
+<h1>➕ Crear Nuevo Grafo</h1>
+
+<form method="post">
+  {% csrf_token %}
+  
+  <label for="{{ form.name.id_for_label }}">Nombre del Grafo:</label>
+  {{ form.name }}
+  {% if form.name.errors %}
+    <div style="color: #d32f2f; margin-top: 4px;">{{ form.name.errors }}</div>
+  {% endif %}
+  
+  <label for="{{ form.description.id_for_label }}">Descripción (opcional):</label>
+  {{ form.description }}
+  {% if form.description.errors %}
+    <div style="color: #d32f2f; margin-top: 4px;">{{ form.description.errors }}</div>
+  {% endif %}
+  
+  <div style="margin-top: 20px;">
+    <button type="submit" class="btn">Crear Grafo</button>
+    <a href="{% url 'home' %}" class="btn" style="background: #757575;">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

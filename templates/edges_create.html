@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Crear arco · Dijkstra Web{% endblock %}
+{% block content %}
+<h2>Crear arco</h2>
+<form method="post">
+  {% csrf_token %}
+  <div class="row">
+    <div>{{ form.from_node.label_tag }} {{ form.from_node }}</div>
+    <div>{{ form.to_node.label_tag }} {{ form.to_node }}</div>
+  </div>
+  <div class="row">
+    <div>{{ form.weight.label_tag }} {{ form.weight }}</div>
+    <div>{{ form.directed.label_tag }} {{ form.directed }}</div>
+  </div>
+  <button class="btn" type="submit" style="margin-top:12px;">Guardar arco</button>
+</form>
+
+<h3 style="margin-top:24px;">Arcos existentes</h3>
+<table>
+  <thead><tr><th>Desde</th><th>Hacia</th><th>Peso</th><th>Dirigido</th></tr></thead>
+  <tbody>
+  {% for e in edges %}
+    <tr>
+      <td>{{ e.from_node.name }}</td>
+      <td>{{ e.to_node.name }}</td>
+      <td>{{ e.weight }}</td>
+      <td>{{ e.directed|yesno:"Sí,No" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">No hay arcos</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

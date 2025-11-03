@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Confirmar Eliminación - Dijkstra Web{% endblock %}
+
+{% block content %}
+<h1>⚠️ Confirmar Eliminación</h1>
+
+<div style="background: #ffebee; padding: 20px; border-radius: 8px; border-left: 4px solid #d32f2f; margin-bottom: 20px;">
+  <h3 style="color: #d32f2f; margin-top: 0;">🗑️ ¿Estás seguro de que quieres eliminar este elemento?</h3>
+  
+  {% if object_type == 'graph' %}
+    <div style="background: white; padding: 16px; border-radius: 4px; margin: 16px 0;">
+      <h4>📊 Grafo: "{{ object.name }}"</h4>
+      <p><strong>Descripción:</strong> {{ object.description|default:"Sin descripción" }}</p>
+      <p><strong>Nodos:</strong> {{ object.nodes.count }}</p>
+      <p><strong>Arcos:</strong> {{ object.edges.count }}</p>
+      {% if object.is_active %}
+        <p style="color: #d32f2f;"><strong>⚠️ Este es el grafo activo actual</strong></p>
+      {% endif %}
+    </div>
+    <div style="background: #fff3c4; padding: 12px; border-radius: 4px; margin: 16px 0;">
+      <p><strong>🚨 Advertencia:</strong> Al eliminar este grafo también se eliminarán:</p>
+      <ul>
+        <li>Todos los nodos ({{ object.nodes.count }})</li>
+        <li>Todos los arcos ({{ object.edges.count }})</li>
+        <li>Todo el progreso y configuración</li>
+      </ul>
+    </div>
+  
+  {% elif object_type == 'node' %}
+    <div style="background: white; padding: 16px; border-radius: 4px; margin: 16px 0;">
+      <h4>🔵 Nodo: "{{ object.name }}"</h4>
+      <p><strong>Posición:</strong> ({{ object.x }}, {{ object.y }})</p>
+      <p><strong>Conexiones:</strong> {{ object.connections_count }} arcos</p>
+      {% if object.is_source %}
+        <p style="color: #d32f2f;"><strong>🎯 Este es el nodo origen del grafo</strong></p>
+      {% endif %}
+    </div>
+    <div style="background: #fff3c4; padding: 12px; border-radius: 4px; margin: 16px 0;">
+      <p><strong>🚨 Advertencia:</strong> Al eliminar este nodo también se eliminarán:</p>
+      <ul>
+        <li>Todos los arcos conectados a este nodo</li>
+        {% if object.is_source %}
+          <li style="color: #d32f2f;"><strong>Se perderá la configuración de nodo origen</strong></li>
+        {% endif %}
+      </ul>
+    </div>
+
+  {% elif object_type == 'edge' %}
+    <div style="background: white; padding: 16px; border-radius: 4px; margin: 16px 0;">
+      <h4>↔️ Arco: {{ object.from_node.name }} {% if object.directed %}→{% else %}↔{% endif %} {{ object.to_node.name }}</h4>
+      <p><strong>Peso:</strong> {{ object.weight }}</p>
+      <p><strong>Tipo:</strong> 
+        {% if object.directed %}
+          Dirigido (unidireccional)
+        {% else %}
+          Bidireccional
+        {% endif %}
+      </p>
+    </div>
+    <div style="background: #e8f5e8; padding: 12px; border-radius: 4px; margin: 16px 0;">
+      <p><strong>ℹ️ Información:</strong> Esta acción eliminará permanentemente la conexión entre los nodos.</p>
+    </div>
+  {% endif %}
+</div>
+
+<form method="post" style="display: inline;">
+  {% csrf_token %}
+  <button type="submit" class="btn" style="background: #d32f2f; font-weight: bold;">
+    🗑️ Sí, Eliminar Definitivamente
+  </button>
+</form>
+
+<div style="display: inline; margin-left: 12px;">
+  {% if object_type == 'graph' %}
+    <a href="{% url 'home' %}" class="btn" style="background: #757575;">❌ Cancelar</a>
+  {% elif object_type == 'node' %}
+    <a href="{% url 'nodes_manage' %}" class="btn" style="background: #757575;">❌ Cancelar</a>
+  {% elif object_type == 'edge' %}
+    <a href="{% url 'edges_manage' %}" class="btn" style="background: #757575;">❌ Cancelar</a>
+  {% endif %}
+</div>
+
+<div style="margin-top: 20px; padding: 16px; background: #f5f5f5; border-radius: 4px;">
+  <p style="color: #666; margin: 0; font-size: 14px;">
+    <strong>💡 Tip:</strong> Esta acción no se puede deshacer. Asegúrate de que realmente quieres eliminar este elemento.
+  </p>
+</div>
+{% endblock %}
